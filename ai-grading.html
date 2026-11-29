@@ -19,7 +19,10 @@ $("clearObjective").onclick=()=>paint();
 function download(name,text){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function config(){let u=$("sbUrl").value.trim(),k=$("sbKey").value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u))throw Error("Supabase URL không hợp lệ");if(!k||k.toLowerCase().includes("service_role")||k.startsWith("sb_secret_"))throw Error("Chỉ dùng publishable / anon key ở trình duyệt");return {u,k}}
 function getClient(){if(client)return client;let {u,k}=config();client=createClient(u,k,{auth:{persistSession:true,autoRefreshToken:true}});return client}
-try{const c=JSON.parse(localStorage.getItem("mk-ai-config")||"null");if(c){$("sbUrl").value=c.url;$("sbKey").value=c.key}}catch{}
+const PUBLIC_SUPABASE_CONFIG={url:"https://ccoupclhbmooufiiefnr.supabase.co",key:"sb_publishable_hjwyJxKJXuavwK1W4Eg9lQ_V-5n1uVk"};
+$("sbUrl").value=PUBLIC_SUPABASE_CONFIG.url;
+$("sbKey").value=PUBLIC_SUPABASE_CONFIG.key;
+try{const c=JSON.parse(localStorage.getItem("mk-ai-config")||"null");if(c&&c.url&&c.key){$("sbUrl").value=c.url;$("sbKey").value=c.key}}catch{}
 $("saveConfig").onclick=()=>{try{let {u,k}=config();localStorage.setItem("mk-ai-config",JSON.stringify({url:u,key:k}));client=null;alert("Đã lưu public Supabase config trên thiết bị") }catch(e){alert(e.message)}};
 $("signin").onclick=async()=>{try{let c=getClient();let {data,error}=await c.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error)throw error;session=data.session;$("loginState").textContent=session?"Signed in":"Not signed in";$("password").value=""}catch(e){alert(e.message)}};
 $("signout").onclick=async()=>{if(client)await client.auth.signOut();session=null;$("loginState").textContent="Not signed in"};
