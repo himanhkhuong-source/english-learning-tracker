@@ -1,6 +1,6 @@
 // AI Writing Grader (teacher-only). Deploy with Supabase Edge Functions.
 // The OpenAI key remains in Supabase Secrets, never in GitHub Pages.
-import { withSupabase } from "npm:@supabase/server@1";
+import { withSupabase } from "jsr:@supabase/server@^1";
 
 const allowedOrigin = Deno.env.get("SITE_ORIGIN") || "https://himanhkhuong-source.github.io";
 const cors = {
@@ -123,8 +123,14 @@ const grader = withSupabase({ auth: "user" }, async (req, ctx) => {
   }
 });
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
-  if (req.headers.get("origin") && req.headers.get("origin") !== allowedOrigin) return json({ error: "Origin not allowed" }, 403);
-  return grader(req);
-});
+export default {
+  fetch: async (req: Request): Promise<Response> => {
+    if (req.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+    if (req.headers.get("origin") && req.headers.get("origin") !== allowedOrigin) {
+      return json({ error: "Origin not allowed" }, 403);
+    }
+    return grader(req);
+  },
+};
