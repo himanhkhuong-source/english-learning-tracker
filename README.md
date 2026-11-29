@@ -1,25 +1,28 @@
-# English Learning Tracker
+# Mạnh Khương’s Workspace — English Learning Tracker
 
-A responsive, dependency-free teaching dashboard for English placement tests.
+A lightweight, responsive English tutoring workspace hosted as a static GitHub Pages site.
 
-## Features
+## Included in this version
 
-- 30-minute assessment: Speaking Interview (30), Listening (25), Language Foundation (15), Situational Speaking (30).
-- Classroom scripts, teacher-only answer keys, scoring rubrics and notes.
-- Automatic scoring, student assessment history, CSV export, and JSON backup/restore.
-- Local-first: data stays on the current browser/device. No login or cloud database.
+- **Teacher Dashboard** with placement assessment scoring and student assessment history.
+- **Editable Calendar** for lessons, tests, homework deadlines and other events.
+- **Lesson Management** with numbered sessions (Buổi 1, Buổi 2, …), learning goals and status.
+- **Assignments** for creating homework prompts, and a **student preview** for drafting answers.
+- **Submission handoff**: learners can download their response as a JSON file and send it directly to the teacher; the teacher can import that JSON file under Assignments.
+- **Backup & Data** with CSV export and JSON backup/restore of records, calendar, lessons, assignments, and imported submissions.
 
-## Deploy
+## Critical limitations
 
-1. Visit **Settings → Pages** in this GitHub repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Set branch to **main** and folder to **/(root)**, then click **Save**.
-4. Once GitHub Pages shows the published link, open that link. It will typically be under the account's `github.io` domain.
+**This is a local-first prototype, not a synchronized learning management system.** GitHub Pages hosts only the public HTML/JavaScript, without a backend or database. Browser data stays on that particular device/browser. Creating an assignment or calendar event in the teacher view **does not make it appear on the learner's device**. The Teacher/Student toggle is only a UI preview and **does not provide authentication, roles, access control, or student data security**. Do not use this public website to store real student personal information across shared devices. Avoid using identifiable/sensitive student data until a secure backend, authentication and appropriate access rules are implemented.
 
-No npm install or build step required.
+For now, use this version to plan lessons and score placement tests privately on a trusted device, and export JSON backups after each session.
 
-## Data privacy and backups
+## GitHub Pages deployment
 
-GitHub Pages only serves the public app code. Student names, scores, and notes are saved in the browser's `localStorage` on this device, **not** in the repository. After every teaching session, go to **Backup & Data → Download JSON backup**. Keep the backup in a private location. Clear browser storage only after verifying your backup. Data will not sync automatically between browsers or devices.
+Open **Settings → Pages** for this repo. Set **Source → Deploy from a branch**, **main**, **/(root)**, and save. Once deployed, the static site is served at the GitHub Pages URL shown by GitHub.
 
-The score is for formative teaching assessment only, not an official CEFR certification.
+No build tools required.
+
+## Next production step
+
+Add a proper authenticated database-backed service, separate teacher and student accounts, authorization rules, shared lesson/calendar/assignment data, and safe submissions/storage. This requires additional service configuration, not GitHub Pages alone.
