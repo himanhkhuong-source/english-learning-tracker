@@ -1,6 +1,6 @@
 // AI Writing Grader (teacher-only). Deploy with Supabase Edge Functions.
 // The OpenAI key remains in Supabase Secrets, never in GitHub Pages.
-import { withSupabase } from "npm:@supabase/server";
+import { withSupabase } from "npm:@supabase/server@1";
 
 const allowedOrigin = Deno.env.get("SITE_ORIGIN") || "https://himanhkhuong-source.github.io";
 const cors = {
@@ -54,7 +54,7 @@ const grader = withSupabase({ auth: "user" }, async (req, ctx) => {
   try {
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
     // Explicit server-side teacher allowlist. No reliance on the website's Teacher/Student toggle.
-    const teacherId = ctx.userClaims?.sub;
+    const teacherId = ctx.userClaims?.id;
     if (!teacherId) return json({ error: "Sign-in required" }, 401);
     const { data: grant, error: permissionError } = await ctx.supabase
       .from("teacher_access").select("user_id").eq("user_id", teacherId).maybeSingle();
