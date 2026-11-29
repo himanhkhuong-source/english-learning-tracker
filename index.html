@@ -26,7 +26,27 @@ var groups=[
 {title:"Situational Speaking",time:"22–30 phút",points:30,labels:["Café — Hoàn thành mục tiêu","Café — Tương tác và xử lý thay đổi","Café — Độc lập và dễ hiểu","Meeting — Hoàn thành mục tiêu","Meeting — Tương tác và xác nhận","Meeting — Độc lập và dễ hiểu"],choices:[0,1,2,3,4,5],script:"Teacher: Now let's try two everyday situations.\n\nROLE-PLAY 1 — AT A CAFÉ\nHọc viên gọi đồ uống, hỏi giá, yêu cầu ít đường.\nTeacher: Hi! What can I get for you today?\nWould you like it hot or iced?\nAnything else?\nSorry, we don't have that drink today. Would you like something else?\n\nROLE-PLAY 2 — CHANGE A MEETING\nHọc viên không thể họp lúc 10 giờ, cần đề xuất giờ khác và xác nhận lịch.\nTeacher: Are you available for a meeting tomorrow at ten?\nI'm busy in the afternoon. How about eleven?\nGreat. Could you confirm the time for me?",answers:"Café: I'd like an iced coffee, please. / How much is it? / Can I have less sugar? / I'll have tea instead.\n\nMeeting: Sorry, I'm not available at ten. / Can we meet at two? / Eleven works for me. / Tomorrow at eleven, right?",rubric:"Hoàn thành mục tiêu: 1 chỉ một ý; 3 đạt mục tiêu chính; 5 đủ các ý.\nTương tác: 1 khó duy trì; 3 có phản hồi; 5 chủ động hỏi và xác nhận.\nĐộc lập: 1 cần hỗ trợ nhiều; 3 vài gợi ý; 5 rõ ràng và chủ động."}
 ];
 var blank=function(){return {id:"a"+Date.now()+"-"+Math.random().toString(36).slice(2,8),name:"",date:new Date().toLocaleDateString("en-CA"),level:"",strength:"",weakness:"",plan:"",response:"",scores:groups.map(function(g){return g.labels.map(function(){return null})}),notes:groups.map(function(){return ""})}};
-var data={records:[],draft:blank(),events:[],lessons:[],assignments:[],submissions:[]};try{var stored=JSON.parse(localStorage.getItem(KEY)||"null");if(stored&&Array.isArray(stored.records)&&stored.draft)data=Object.assign(data,stored)}catch(e){}
+var data={records:[],draft:blank(),events:[],lessons:[],assignments:[],submissions:[]};
+try{
+  var stored=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(stored && typeof stored==="object"){
+    ["records","events","lessons","assignments","submissions"].forEach(function(k){
+      if(Array.isArray(stored[k]))data[k]=stored[k];
+    });
+    if(stored.draft && typeof stored.draft==="object"){
+      data.draft=Object.assign(blank(),stored.draft);
+      var fallbackScores=blank().scores;
+      data.draft.scores=fallbackScores.map(function(defaultGroup,i){
+        var observed=Array.isArray(stored.draft.scores)&&Array.isArray(stored.draft.scores[i])?stored.draft.scores[i]:[];
+        return defaultGroup.map(function(_,j){
+          var v=observed[j];return v===null||v==="N/A"||(typeof v==="number"&&Number.isFinite(v))?v:null;
+        });
+      });
+      data.draft.notes=Array.isArray(stored.draft.notes)?stored.draft.notes.slice(0,4):["","","",""];
+    }
+  }
+}catch(e){console.warn("Stored records could not be loaded",e)}
+
 var page="dashboard",part=0,editing=false,mode="teacher",viewMonth=new Date().toLocaleDateString("en-CA").slice(0,7),selectedDay=new Date().toLocaleDateString("en-CA");
 if(location.search.indexOf("student")>=0)mode="student";
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
@@ -100,6 +120,16 @@ if(a.indexOf("page:")===0){page=a.slice(5)}else if(a.indexOf("part:")===0){part=
 function collect(){var out={};document.querySelectorAll("[data-new]").forEach(function(el){out[el.dataset.new]=el.value});return out}
 function importSubmission(file){if(!file)return;var r=new FileReader();r.onload=function(){try{var s=JSON.parse(r.result);if(s.type!=="english-tracker-submission"||typeof s.student!=="string"||typeof s.answer!=="string"||typeof s.title!=="string")throw Error("Invalid submission");if(!data.submissions.some(function(x){return x.id===s.id}))data.submissions.push({id:String(s.id||uid()),student:s.student.slice(0,150),answer:s.answer.slice(0,20000),title:s.title.slice(0,200),date:String(s.date||"")});saveLocal();html()}catch(e){alert("File bài nộp không hợp lệ")}};r.readAsText(file)}
 function importBackup(file){if(!file)return;var reader=new FileReader();reader.onload=function(){try{var x=JSON.parse(reader.result);if(!Array.isArray(x.records)||x.records.some(function(r){return !Array.isArray(r.scores)||r.scores.length!==4||r.scores.some(function(s,i){return !Array.isArray(s)||s.length!==groups[i].labels.length||s.some(function(n){return n!==null&&n!=="N/A"&&!groups[i].choices.includes(n)})})}))throw Error("Wrong file format");if(!confirm("Thay thế lịch sử đã lưu bằng bản sao lưu này?"))return;data.records=x.records;data.events=Array.isArray(x.events)?x.events:[];data.lessons=Array.isArray(x.lessons)?x.lessons:[];data.assignments=Array.isArray(x.assignments)?x.assignments:[];data.submissions=Array.isArray(x.submissions)?x.submissions:[];saveLocal();page="records";html()}catch(e){alert("Không thể nhập bản sao lưu: "+e.message)}};reader.readAsText(file)}
-html();
+try{
+  html();
+}catch(error){
+  console.error("Dashboard rendering error",error);
+  var root=document.getElementById("root");
+  if(root){
+    root.innerHTML='<section class="card" style="max-width:720px;margin:50px auto"><h1>English Learning Tracker</h1><p>Website gặp lỗi khi tải dữ liệu cũ. Dữ liệu trong trình duyệt vẫn được giữ nguyên.</p><p class="muted">Mở lại website hoặc xuất bản sao lưu bằng cách liên hệ giáo viên quản trị.</p><pre style="overflow:auto;background:#f2f4f1;padding:12px;border-radius:8px"></pre><button class="btn primary" id="retryDashboard">Try again</button></section>';
+    root.querySelector("pre").textContent=String(error.message||error);
+    root.querySelector("#retryDashboard").addEventListener("click",function(){location.reload()});
+  }
+}
 })();
 </script><script type="module" src="./auth.js"></script></body></html>
