@@ -47,7 +47,7 @@ const tasks=[
 ];
 let state={sessions:{},reviews:{},goals:{},actions:{}};try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(saved&&typeof saved==="object")state={...state,...saved}}catch{}
 const $=id=>document.getElementById(id);
-function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;":"&quot;","'":"&#39;"}[c]))}
+function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function persist(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){console.warn("Unable to persist",e)}}
 function render(){
 $("weeks").innerHTML=weeks.map((w,wi)=>'<div class="week-title"><div><div class="small">Week '+(wi+1)+'</div><h2>'+esc(w.title)+'</h2><div class="muted">'+esc(w.focus)+'</div></div></div><div class="lessons">'+w.sessions.map(s=>{let record=state.sessions[s.no]||{};return '<article class="lesson"><div class="lesson-top"><div><div class="index">LESSON '+String(s.no).padStart(2,"0")+'</div><h3>'+esc(s.title)+'</h3></div><select aria-label="Trạng thái buổi '+s.no+'" data-status="'+s.no+'">'+["Planned","In Progress","Completed","Rescheduled"].map(opt=>'<option '+((record.status||"Planned")===opt?"selected":"")+'>'+opt+'</option>').join("")+'</select></div><div class="faux">'+esc(s.language)+'</div><p><strong>Learning outcome:</strong> '+esc(s.goal)+'</p><p><strong>Homework:</strong> '+esc(s.homework)+'</p><label>Teacher notes · Buổi '+s.no+'</label><textarea data-note="'+s.no+'" placeholder="Ghi mức độ độc lập, lỗi và điều chỉnh buổi sau...">'+esc(record.note||"")+'</textarea></article>'}).join("")+'</div>').join("");
