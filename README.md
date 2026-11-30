@@ -26,3 +26,7 @@ No build tools required.
 ## Next production step
 
 Add a proper authenticated database-backed service, separate teacher and student accounts, authorization rules, shared lesson/calendar/assignment data, and safe submissions/storage. This requires additional service configuration, not GitHub Pages alone.
+
+## Vy’s Learning Roadmap (Month 01)
+
+Open `vy-roadmap.html` from the website navigation. This customized 12-session plan contains the 30 November 2026 placement-test baseline (48/70 assessed; the situational section was not scored), weekly learning outcomes, homework, and progress checklists. Lesson statuses, teacher notes, and weekly reviews are local to the current browser; export the JSON backup to retain them. The site and the baseline test summary are publicly readable because GitHub Pages is public. Do not store sensitive student details in comments. A private, synchronized student portal requires Supabase tables, RLS and authenticated access.
